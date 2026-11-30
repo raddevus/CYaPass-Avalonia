@@ -352,6 +352,10 @@ public partial class MainWindow : Window
 
     }
 
+    async public void DownloadDb(object? sender, RoutedEventArgs e){
+
+    }
+
     async public void ImportSiteKeys(object? sender, RoutedEventArgs e){
       var msg = new ImportMsgBox("Please type your MainToken Key that will be used to retrieve your data.");
        var mainToken = msg.MainToken;

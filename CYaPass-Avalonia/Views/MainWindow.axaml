@@ -66,6 +66,7 @@
             <StackPanel Grid.Column="0" Grid.Row="11" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Left">
               <Button Click="ExportSiteKeys">Export SiteKeys</Button>
               <Button Click="ImportSiteKeys">Import SiteKeys</Button>
+              <Button Click="DownloadDb">Download SiteKey Db</Button>
             </StackPanel>
             <StackPanel Grid.Column="0" Grid.Row="12" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Left">
               <Button Click="SetTransferUrl">Set Transfer URL</Button>

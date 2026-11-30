@@ -41,7 +41,6 @@ public partial class MainWindow : Window
          vm.allSiteKeys.LoadFromFile();
         LoadAppConfig();
         InitSiteKeysScroll();
-        SaveFileAsync();
     }
 
     private void CheckThemeVariant(){
@@ -354,6 +353,13 @@ public partial class MainWindow : Window
 
     async public void DownloadDb(object? sender, RoutedEventArgs e){
 
+      var msg = new DownloadDb("Please type your MainToken Key that will be used to retrieve your SiteKey database.");
+       var mainToken = msg.MainToken;
+       bool dialogResult =  await msg.ShowDialog<bool>(this);
+       if (dialogResult)
+       {
+         SaveFileAsync();
+       }
     }
 
     async public void ImportSiteKeys(object? sender, RoutedEventArgs e){

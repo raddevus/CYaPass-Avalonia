@@ -1,8 +1,9 @@
 using System;
 using System.Threading.Tasks;
 using System.Net.Http;
-using System.Net.Http.Json;
-
+using System.Net.Http.Headers;
+using System.Threading;
+using System.Collections.Generic;
 
 class DownloadDbService {
 
@@ -11,7 +12,7 @@ class DownloadDbService {
    // For the URI string build to work the GetDataUrl
    // CANNOT have a leading / (slash)
    // If it does, then parts of the URL are stripped off
-   private String GetDbUrl = "Cya/GetDb?key=";
+   private String GetDbUrl = "Cya/GetDb";
 
    public DownloadDbService(string mainToken, string apiBaseUrl){
       MainToken = mainToken;
@@ -19,27 +20,30 @@ class DownloadDbService {
       ApiBaseUrl = apiBaseUrl;
    }
 
-  async public Task<bool> GetCyaDb(){
+  async public Task<byte[]> GetCyaDb(){
       var http = new HttpClient();
 
       // Check & insure that last char is a slash (if not, fix) 
       if (ApiBaseUrl.Substring(ApiBaseUrl.Length-1,1) != "/"){
          ApiBaseUrl += "/";
       }
-      var uri = new Uri(ApiBaseUrl);
-      Console.WriteLine($"uri: {uri}"); 
-      // new Uri() call safely concats URLs considering / etc.      
-      string url = $"{new Uri(uri, GetDbUrl)}{MainToken}";
-      Console.WriteLine($"url : {url}");
-      // Strongly-typed fetch
-      var cya = await http.GetFromJsonAsync<string>(url);
-      if (cya?.Success ?? false){
-         Console.WriteLine($"Success! {cya.CyaBucket.Id}");
-         return true;
-      }
-      
-      Console.WriteLine($"Success: {cya?.Success}");
-      return true;
+
+      Uri endpoint = new(new Uri(ApiBaseUrl), GetDbUrl);
+      Console.WriteLine($"endpoint: {endpoint}"); 
+
+      using FormUrlEncodedContent formContent = new([
+            new KeyValuePair<string, string>("key", MainToken)
+        ]);
+
+        using HttpResponseMessage response = await http.PostAsync(
+            endpoint,
+            formContent,
+            CancellationToken.None);
+
+        response.EnsureSuccessStatusCode();
+
+        byte[] fileBytes = await response.Content.ReadAsByteArrayAsync(CancellationToken.None);
+        return fileBytes;
    }
 
 }

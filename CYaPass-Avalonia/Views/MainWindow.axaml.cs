@@ -127,7 +127,7 @@ public partial class MainWindow : Window
         new FilePickerSaveOptions
         {
             Title = "Save Database",
-            SuggestedFileName = "",
+            SuggestedFileName = $"{DateTime.Now.ToString("yyyy-MM-dd")}-cya.db",
             DefaultExtension = "db",
             FileTypeChoices =
             [

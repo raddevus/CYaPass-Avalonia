@@ -5,7 +5,9 @@ using System.Net.Http.Headers;
 using System.Threading;
 using System.Collections.Generic;
 
-class DownloadDbService {
+namespace CYaPass_Avalonia.Services;
+
+public class DownloadDbService {
 
    private String MainToken; 
    private String ApiBaseUrl; 

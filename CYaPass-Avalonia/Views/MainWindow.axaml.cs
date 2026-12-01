@@ -352,7 +352,7 @@ public partial class MainWindow : Window
 
     async public void DownloadDb(object? sender, RoutedEventArgs e){
 
-      var msg = new DownloadDb("Please type your MainToken Key that will be used to retrieve your SiteKey database.");
+      var msg = new DownloadDb("Please type your MainToken Key which will be used to retrieve your SiteKey database.");
        bool dialogResult =  await msg.ShowDialog<bool>(this);
        if (dialogResult)
        {
@@ -362,6 +362,12 @@ public partial class MainWindow : Window
          var vm = (MainWindowViewModel)DataContext;
          var downdb = new DownloadDbService(mainToken, vm.CyaConfig.TransferUrl);
          var returnedBytes = await downdb.GetCyaDb();
+         if (returnedBytes == null){
+            // MainToken or URL is incorrect
+            MsgBox alertMsg = new($"Either the MainToken or the URL is incorrect.  Cannot retrieve DB.{Environment.NewLine}{Environment.NewLine}Please check your Transfer URL & your MainToken and try again.");
+            alertMsg.Show();
+            return;
+         }
          SaveFileAsync(returnedBytes);
        }
     }

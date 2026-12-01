@@ -41,8 +41,13 @@ public class DownloadDbService {
             endpoint,
             formContent,
             CancellationToken.None);
-
+      try{
         response.EnsureSuccessStatusCode();
+      }
+      catch {
+         // null return indicates that the URL or maintoken is incorrect
+         return null;
+      }
 
         byte[] fileBytes = await response.Content.ReadAsByteArrayAsync(CancellationToken.None);
         return fileBytes;

@@ -17,6 +17,7 @@ using NewLibre.Services;
 using NewLibre.Models;
 using CYaPass_Avalonia.ViewModels;
 using CYaPass_Avalonia.Models;
+using CYaPass_Avalonia.Services;
 using AppHelpers;
 using Avalonia.Platform.Storage;
 
@@ -121,7 +122,7 @@ public partial class MainWindow : Window
       }
     }
 
-    private async Task SaveFileAsync()
+    private async Task SaveFileAsync(byte [] allFileBytes)
    {
     var file = await StorageProvider.SaveFilePickerAsync(
         new FilePickerSaveOptions
@@ -140,11 +141,9 @@ public partial class MainWindow : Window
 
     if (file is null)
         return; // User cancelled
-
     await using var stream = await file.OpenWriteAsync();
-    await using var writer = new StreamWriter(stream);
 
-    await writer.WriteLineAsync("Hello from Avalonia!");
+    await stream.WriteAsync(allFileBytes);
    }
 
     async private Task<bool> SaveConfig(){
@@ -354,11 +353,16 @@ public partial class MainWindow : Window
     async public void DownloadDb(object? sender, RoutedEventArgs e){
 
       var msg = new DownloadDb("Please type your MainToken Key that will be used to retrieve your SiteKey database.");
-       var mainToken = msg.MainToken;
        bool dialogResult =  await msg.ShowDialog<bool>(this);
        if (dialogResult)
        {
-         SaveFileAsync();
+
+         var mainToken = msg.MainToken;
+         Console.WriteLine($"Using {mainToken}");
+         var vm = (MainWindowViewModel)DataContext;
+         var downdb = new DownloadDbService(mainToken, vm.CyaConfig.TransferUrl);
+         var returnedBytes = await downdb.GetCyaDb();
+         SaveFileAsync(returnedBytes);
        }
     }
 
